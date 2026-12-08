@@ -1,7 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Re-enabled strict type checking and ESLint rules to ensure the codebase
-  // is thoroughly protected from regressions during all future deployments.
+  // Ensure public/ assets (logos, backgrounds, signatures, fonts) read via fs
+  // in API routes are always bundled into Vercel serverless functions.
+  outputFileTracingIncludes: {
+    '/api/**': ['./public/**/*'],
+  },
 };
 
 export default nextConfig;
