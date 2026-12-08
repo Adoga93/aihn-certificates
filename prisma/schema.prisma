@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Certificate {
+  id            String   @id @default(cuid())
+  name          String
+  courseName    String
+  issueDate     DateTime
+  certificateId String   @unique
+  webinarId     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model SignatorySettings {
+  id               Int      @id @default(1)
+  signatoryName    String   @default("Ifeyinwa Anya")
+  signatoryTitle   String   @default("President, AIHN")
+  signatureImage   String?
+  signatory2Name   String   @default("Dr. Ayodeji-Fapohunda, N. Gloria")
+  signatory2Title  String   @default("LOC Chairperson 2026")
+  signature2Image  String?
+  certificateType  String   @default("Certificate of Participation")
+  eventDescription String   @default("For active participation in the Professional Development Course (PDC) at the AIHN 2026 Annual Conference and Exhibition")
+  conferenceTheme  String   @default("Industrial Hygiene and Occupational Health: Building Partnerships for a Healthier Workplace")
+  closingText      String   @default("In recognition of active participation and commitment to continuing professional development in the practice of industrial hygiene in Nigeria.")
+  presentedBy      String   @default("AIHN Education & Training Committee")
+  facilitator      String   @default("")
+  presentationDate String   @default("2026-11-18")
+  contactHours     String   @default("60 CPD minutes")
+  templateId       String   @default("aihn-pdc")
+  updatedAt        DateTime @updatedAt
+}
+
+model Webinar {
+  id                 String   @id @default(cuid())
+  webinarId          String   @unique
+  webinarName        String
+  webinarBannerImage String?
+
+  certificateType    String   @default("Certificate of Participation")
+  eventDescription   String   @default("For active participation in the Professional Development Course (PDC) at the AIHN 2026 Annual Conference and Exhibition")
+  conferenceTheme    String   @default("Industrial Hygiene and Occupational Health: Building Partnerships for a Healthier Workplace")
+  closingText        String   @default("In recognition of active participation and commitment to continuing professional development in the practice of industrial hygiene in Nigeria.")
+  presentedBy        String   @default("AIHN Education & Training Committee")
+  facilitator        String   @default("")
+  presentationDate   String   @default("2026-11-18")
+  signatoryName      String   @default("Ifeyinwa Anya")
+  signatoryTitle     String   @default("President, AIHN")
+  signatureImage     String?
+  signatory2Name     String   @default("Dr. Ayodeji-Fapohunda, N. Gloria")
+  signatory2Title    String   @default("LOC Chairperson 2026")
+  signature2Image    String?
+  contactHours       String   @default("60 CPD minutes")
+  templateId         String   @default("aihn-pdc")
+
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
