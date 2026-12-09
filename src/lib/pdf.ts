@@ -206,20 +206,18 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   };
 
   // --- 2. TOP AIHN LOGO ---
-  const topLogoBytes = readPublicAsset('aihn-logo.jpg') ?? Buffer.from(AIHN_LOGO_BASE64, 'base64');
-  if (topLogoBytes) {
-    try {
-      const topLogo = await pdfDoc.embedJpg(topLogoBytes);
-      const topDims = topLogo.scaleToFit(165, 58);
-      page.drawImage(topLogo, {
-        x: (width - topDims.width) / 2,
-        y: height - 92,
-        width: topDims.width,
-        height: topDims.height,
-      });
-    } catch (e) {
-      console.error('Failed to embed AIHN top logo:', e);
-    }
+  const topLogoBytes = Buffer.from(AIHN_LOGO_BASE64, 'base64');
+  try {
+    const topLogo = await pdfDoc.embedJpg(topLogoBytes);
+    const topDims = topLogo.scaleToFit(165, 58);
+    page.drawImage(topLogo, {
+      x: (width - topDims.width) / 2,
+      y: height - 92,
+      width: topDims.width,
+      height: topDims.height,
+    });
+  } catch (e) {
+    console.error('Failed to embed AIHN top logo:', e);
   }
 
   // --- 3. CERTIFICATE TITLE, SUBTITLE & PARTICIPANT NAME ---
