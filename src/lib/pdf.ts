@@ -3,6 +3,7 @@ import fontkit from '@pdf-lib/fontkit';
 import QRCode from 'qrcode';
 import fs from 'fs';
 import path from 'path';
+import { AIHN_LOGO_BASE64 } from './aihn-logo-base64';
 
 export interface CertificateData {
   name: string;
@@ -205,7 +206,7 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   };
 
   // --- 2. TOP AIHN LOGO ---
-  const topLogoBytes = readPublicAsset('aihn-logo.jpg');
+  const topLogoBytes = readPublicAsset('aihn-logo.jpg') ?? Buffer.from(AIHN_LOGO_BASE64, 'base64');
   if (topLogoBytes) {
     try {
       const topLogo = await pdfDoc.embedJpg(topLogoBytes);
