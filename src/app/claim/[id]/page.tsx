@@ -16,6 +16,7 @@ export default function ClaimPage() {
 
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
+    const [email, setEmail] = useState("");
     const [generating, setGenerating] = useState(false);
     const [success, setSuccess] = useState(false);
 
@@ -53,7 +54,8 @@ export default function ClaimPage() {
                 body: JSON.stringify({
                     webinarId,
                     firstName,
-                    lastName
+                    lastName,
+                    email
                 })
             });
 
@@ -75,6 +77,7 @@ export default function ClaimPage() {
             setSuccess(true);
             setFirstName("");
             setLastName("");
+            setEmail("");
         } catch (err) {
             console.error(err);
             setError(err instanceof Error ? err.message : "An unexpected error occurred.");
@@ -135,7 +138,7 @@ export default function ClaimPage() {
                                 </p>
                             )}
                             <p className="text-base opacity-70">
-                                Enter your name below exactly as you want it to appear on your official AIHN certificate.
+                                Enter your name and registered email address below to download your official AIHN certificate (one download per approved email).
                             </p>
                         </div>
 
@@ -182,9 +185,21 @@ export default function ClaimPage() {
                                 </div>
                             </div>
 
+                            <div className="space-y-2">
+                                <label className="text-sm font-bold uppercase tracking-wide opacity-80 pl-1">Registered Email Address</label>
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    className="w-full border-2 border-gray-200 rounded-xl p-4 outline-none focus:border-aihn-blue focus:ring-4 focus:ring-aihn-blue/10 transition-all text-lg"
+                                    placeholder="jane.doe@example.com"
+                                    required
+                                />
+                            </div>
+
                             <button
                                 type="submit"
-                                disabled={generating || !firstName || !lastName}
+                                disabled={generating || !firstName || !lastName || !email}
                                 className="w-full bg-aihn-orange text-white px-8 py-5 rounded-xl text-lg font-black tracking-wide shadow-lg hover:opacity-90 hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-lg mt-4"
                             >
                                 {generating ? "Generating Your Certificate..." : "Claim Certificate"}

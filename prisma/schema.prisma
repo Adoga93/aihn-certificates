@@ -13,12 +13,26 @@ datasource db {
 model Certificate {
   id            String   @id @default(cuid())
   name          String
+  email         String?
   courseName    String
   issueDate     DateTime
   certificateId String   @unique
   webinarId     String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model AllowedEmail {
+  id            String    @id @default(cuid())
+  webinarId     String
+  email         String
+  claimed       Boolean   @default(false)
+  claimedAt     DateTime?
+  certificateId String?
+  createdAt     DateTime  @default(now())
+
+  @@unique([webinarId, email])
+  @@index([webinarId])
 }
 
 model SignatorySettings {

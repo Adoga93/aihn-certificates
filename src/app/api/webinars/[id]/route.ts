@@ -44,6 +44,10 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
       where: { webinarId: id },
     });
 
+    await prisma.allowedEmail.deleteMany({
+      where: { webinarId: id },
+    });
+
     const deletedWebinar = await prisma.webinar.delete({
       where: { webinarId: id },
     });

@@ -24,6 +24,17 @@ interface WebinarRecord {
     templateId: string;
     contactHours: string;
     createdAt: string;
+    allowedEmailCount?: number;
+    claimedEmailCount?: number;
+}
+
+interface AllowedEmailRecord {
+    id: string;
+    webinarId: string;
+    email: string;
+    claimed: boolean;
+    claimedAt: string | null;
+    certificateId: string | null;
 }
 
 const DEFAULT_EVENT_DESCRIPTION =
@@ -66,6 +77,98 @@ export default function AdminSettings() {
     const fileInput2Ref = useRef<HTMLInputElement>(null);
 
     const [qrCodeUrls, setQrCodeUrls] = useState<Record<string, string>>({});
+
+    // Email Allowlist Modal State
+    const [emailModalWebinar, setEmailModalWebinar] = useState<WebinarRecord | null>(null);
+    const [allowedEmails, setAllowedEmails] = useState<AllowedEmailRecord[]>([]);
+    const [emailsLoading, setEmailsLoading] = useState(false);
+    const [emailTextInput, setEmailTextInput] = useState("");
+    const [emailUploading, setEmailUploading] = useState(false);
+    const [emailStatusMsg, setEmailStatusMsg] = useState<string | null>(null);
+    const emailFileInputRef = useRef<HTMLInputElement>(null);
+
+    const openEmailModal = async (w: WebinarRecord) => {
+        setEmailModalWebinar(w);
+        setEmailTextInput("");
+        setEmailStatusMsg(null);
+        setEmailsLoading(true);
+        try {
+            const res = await fetch(`/api/webinars/${w.webinarId}/emails`);
+            const data = await res.json();
+            if (Array.isArray(data)) setAllowedEmails(data);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setEmailsLoading(false);
+        }
+    };
+
+    const refreshModalEmails = async (webinarId: string) => {
+        const res = await fetch(`/api/webinars/${webinarId}/emails`);
+        const data = await res.json();
+        if (Array.isArray(data)) setAllowedEmails(data);
+        fetchWebinars();
+    };
+
+    const handleUploadEmails = async (file?: File | null) => {
+        if (!emailModalWebinar) return;
+        setEmailUploading(true);
+        setEmailStatusMsg(null);
+        try {
+            const formData = new FormData();
+            if (file) formData.append('file', file);
+            if (emailTextInput.trim()) formData.append('emails', emailTextInput);
+
+            const res = await fetch(`/api/webinars/${emailModalWebinar.webinarId}/emails`, {
+                method: 'POST',
+                body: formData,
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+            setEmailTextInput("");
+            if (emailFileInputRef.current) emailFileInputRef.current.value = "";
+            setEmailStatusMsg(`Added ${data.added} new email(s) (${data.total} total approved).`);
+            await refreshModalEmails(emailModalWebinar.webinarId);
+        } catch (err) {
+            setEmailStatusMsg(err instanceof Error ? err.message : 'Failed to upload emails');
+        } finally {
+            setEmailUploading(false);
+        }
+    };
+
+    const handleResetEmailClaim = async (emailId: string) => {
+        if (!emailModalWebinar) return;
+        const res = await fetch(`/api/webinars/${emailModalWebinar.webinarId}/emails`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ emailId }),
+        });
+        if (res.ok) {
+            await refreshModalEmails(emailModalWebinar.webinarId);
+        }
+    };
+
+    const handleDeleteAllowedEmail = async (emailId: string) => {
+        if (!emailModalWebinar) return;
+        const res = await fetch(`/api/webinars/${emailModalWebinar.webinarId}/emails?emailId=${encodeURIComponent(emailId)}`, {
+            method: 'DELETE',
+        });
+        if (res.ok) {
+            await refreshModalEmails(emailModalWebinar.webinarId);
+        }
+    };
+
+    const handleClearAllEmails = async () => {
+        if (!emailModalWebinar) return;
+        if (!confirm('Remove ALL approved emails for this PDC?')) return;
+        const res = await fetch(`/api/webinars/${emailModalWebinar.webinarId}/emails?clearAll=true`, {
+            method: 'DELETE',
+        });
+        if (res.ok) {
+            await refreshModalEmails(emailModalWebinar.webinarId);
+        }
+    };
 
     const fetchWebinars = () => {
         fetch('/api/webinars')
@@ -328,8 +431,15 @@ export default function AdminSettings() {
                                             </span>
                                         </div>
                                         <h3 className="text-xl font-bold mb-1 text-aihn-navy">{w.webinarName}</h3>
-                                        <p className="text-sm opacity-70 mb-4">
+                                        <p className="text-sm opacity-70 mb-2">
                                             Event Date: {w.presentationDate || "Not set"} &bull; Created: {new Date(w.createdAt).toLocaleDateString()}
+                                        </p>
+                                        <p className="text-xs font-semibold mb-4">
+                                            <span className={`inline-block px-2.5 py-1 rounded-full ${(w.allowedEmailCount ?? 0) > 0 ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
+                                                {(w.allowedEmailCount ?? 0) > 0
+                                                    ? `${w.allowedEmailCount} approved email${w.allowedEmailCount === 1 ? '' : 's'} • ${w.claimedEmailCount ?? 0} claimed`
+                                                    : 'No attendee emails uploaded yet'}
+                                            </span>
                                         </p>
                                         <div className="bg-aihn-slate p-3 rounded-lg break-all text-sm font-mono border border-gray-200 mb-4">
                                             {typeof window !== 'undefined' ? `${window.location.origin}/claim/${w.webinarId}` : `/claim/${w.webinarId}`}
@@ -364,6 +474,13 @@ export default function AdminSettings() {
                                             >
                                                 View Report
                                             </a>
+                                            <button
+                                                type="button"
+                                                onClick={() => openEmailModal(w)}
+                                                className="bg-green-50 hover:bg-green-100 text-green-800 border border-green-200 px-4 py-2 rounded font-bold text-sm transition-colors text-center mt-1"
+                                            >
+                                                Manage Allowed Emails ({w.allowedEmailCount ?? 0})
+                                            </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handlePreview(w)}
@@ -618,6 +735,122 @@ export default function AdminSettings() {
                     </form>
                 </section>
             </div>
+
+            {emailModalWebinar && (
+                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+                        <div className="p-6 border-b border-gray-100 flex items-start justify-between gap-4">
+                            <div>
+                                <h3 className="text-xl font-bold text-aihn-navy">Approved Attendee Emails</h3>
+                                <p className="text-sm opacity-70 mt-1">{emailModalWebinar.webinarName} ({emailModalWebinar.webinarId})</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setEmailModalWebinar(null)}
+                                className="text-gray-400 hover:text-gray-700 font-bold text-xl leading-none px-2 py-1"
+                            >
+                                &times;
+                            </button>
+                        </div>
+
+                        <div className="p-6 space-y-5 overflow-y-auto">
+                            <div className="bg-aihn-slate p-4 rounded-xl border border-gray-200 space-y-3">
+                                <label className="block text-xs font-bold uppercase tracking-wider text-aihn-navy">
+                                    Upload CSV / TXT File or Paste Emails (one per line or comma-separated)
+                                </label>
+                                <input
+                                    type="file"
+                                    ref={emailFileInputRef}
+                                    accept=".csv,.txt"
+                                    onChange={(e) => {
+                                        const f = e.target.files?.[0];
+                                        if (f) handleUploadEmails(f);
+                                    }}
+                                    className="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-aihn-blue file:text-white hover:file:bg-aihn-navy"
+                                />
+                                <textarea
+                                    rows={3}
+                                    value={emailTextInput}
+                                    onChange={(e) => setEmailTextInput(e.target.value)}
+                                    placeholder={"attendee1@example.com\nattendee2@example.com"}
+                                    className="w-full border border-gray-200 rounded-lg p-3 text-sm bg-white outline-none focus:ring-2 focus:ring-aihn-blue/20"
+                                />
+                                <div className="flex items-center justify-between gap-3">
+                                    <button
+                                        type="button"
+                                        disabled={emailUploading || !emailTextInput.trim()}
+                                        onClick={() => handleUploadEmails(null)}
+                                        className="bg-aihn-orange text-white px-5 py-2 rounded-lg text-sm font-bold hover:opacity-90 disabled:opacity-50"
+                                    >
+                                        {emailUploading ? 'Uploading...' : 'Add Pasted Emails'}
+                                    </button>
+                                    {emailStatusMsg && (
+                                        <span className="text-xs font-semibold text-aihn-blue">{emailStatusMsg}</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-between">
+                                <h4 className="text-sm font-bold uppercase tracking-wider text-aihn-navy">
+                                    Approved List ({allowedEmails.length})
+                                </h4>
+                                {allowedEmails.length > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={handleClearAllEmails}
+                                        className="text-xs text-red-600 hover:underline font-semibold"
+                                    >
+                                        Clear All
+                                    </button>
+                                )}
+                            </div>
+
+                            {emailsLoading ? (
+                                <p className="text-sm opacity-60 py-4 text-center">Loading emails...</p>
+                            ) : allowedEmails.length === 0 ? (
+                                <p className="text-sm opacity-60 py-4 text-center">No emails uploaded yet. Participants cannot claim until their email is added.</p>
+                            ) : (
+                                <div className="border border-gray-200 rounded-xl divide-y divide-gray-100 max-h-64 overflow-y-auto">
+                                    {allowedEmails.map((item) => (
+                                        <div key={item.id} className="p-3 flex items-center justify-between gap-3 text-sm">
+                                            <div className="min-w-0">
+                                                <p className="font-medium text-gray-900 truncate">{item.email}</p>
+                                                <p className="text-xs text-gray-500">
+                                                    {item.claimed ? (
+                                                        <span className="text-green-700 font-semibold">
+                                                            Claimed {item.claimedAt ? new Date(item.claimedAt).toLocaleDateString() : ''} {item.certificateId ? `(#${item.certificateId})` : ''}
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-amber-700">Not claimed yet</span>
+                                                    )}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                {item.claimed && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleResetEmailClaim(item.id)}
+                                                        className="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 px-2.5 py-1 rounded font-semibold"
+                                                    >
+                                                        Reset
+                                                    </button>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteAllowedEmail(item.id)}
+                                                    className="text-xs text-red-600 hover:underline font-medium"
+                                                >
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }

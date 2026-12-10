@@ -41,6 +41,7 @@ export default async function ReportPage(props: { params: Promise<{ id: string }
             <thead>
               <tr className="bg-slate-100 border-b border-gray-200">
                 <th className="p-4 font-semibold text-aihn-navy">Participant Name</th>
+                <th className="p-4 font-semibold text-aihn-navy">Email</th>
                 <th className="p-4 font-semibold text-aihn-navy">Certificate ID</th>
                 <th className="p-4 font-semibold text-aihn-navy">Date Claimed</th>
               </tr>
@@ -48,12 +49,13 @@ export default async function ReportPage(props: { params: Promise<{ id: string }
             <tbody>
               {certificates.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="p-6 text-center text-gray-500">No certificates downloaded yet.</td>
+                  <td colSpan={4} className="p-6 text-center text-gray-500">No certificates downloaded yet.</td>
                 </tr>
               ) : (
                 certificates.map((cert) => (
                   <tr key={cert.id} className="border-b border-gray-100 hover:bg-slate-50">
                     <td className="p-4 font-medium text-gray-900">{cert.name}</td>
+                    <td className="p-4 text-gray-600 text-sm">{cert.email || '—'}</td>
                     <td className="p-4 text-gray-600 font-mono text-sm">
                       <Link href={`/verify/${cert.certificateId}`} className="text-aihn-blue hover:underline">
                         #{cert.certificateId}

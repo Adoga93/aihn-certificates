@@ -13,7 +13,30 @@ export async function GET() {
     const webinars = await prisma.webinar.findMany({
       orderBy: { createdAt: 'desc' },
     });
-    return NextResponse.json(webinars);
+
+    const counts = await prisma.allowedEmail.groupBy({
+      by: ['webinarId', 'claimed'],
+      _count: { _all: true },
+    });
+
+    const statsMap: Record<string, { total: number; claimed: number }> = {};
+    for (const row of counts) {
+      if (!statsMap[row.webinarId]) {
+        statsMap[row.webinarId] = { total: 0, claimed: 0 };
+      }
+      statsMap[row.webinarId].total += row._count._all;
+      if (row.claimed) {
+        statsMap[row.webinarId].claimed += row._count._all;
+      }
+    }
+
+    const enriched = webinars.map((w) => ({
+      ...w,
+      allowedEmailCount: statsMap[w.webinarId]?.total ?? 0,
+      claimedEmailCount: statsMap[w.webinarId]?.claimed ?? 0,
+    }));
+
+    return NextResponse.json(enriched);
   } catch (error) {
     console.error('Failed to fetch webinars:', error);
     return NextResponse.json({ error: 'Failed to fetch webinars' }, { status: 500 });
