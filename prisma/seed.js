@@ -4,9 +4,9 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 const DEFAULT_SETTINGS = {
-  signatoryName: 'Ifeyinwa Anya',
+  signatoryName: 'Ifeyinwa Anya, CIH',
   signatoryTitle: 'President, AIHN',
-  signatory2Name: 'Dr. Ayodeji-Fapohunda, N. Gloria',
+  signatory2Name: 'Dr. Gloria Ayodeji-Fapohunda',
   signatory2Title: 'LOC Chairperson 2026',
   certificateType: 'Certificate of Participation',
   eventDescription:

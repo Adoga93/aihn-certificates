@@ -115,10 +115,10 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
     courseName,
     issueDate,
     certificateId,
-    signatoryName = 'Ifeyinwa Anya',
+    signatoryName = 'Ifeyinwa Anya, CIH',
     signatoryTitle = 'President, AIHN',
     signatureImage,
-    signatory2Name = 'Dr. Ayodeji-Fapohunda, N. Gloria',
+    signatory2Name = 'Dr. Gloria Ayodeji-Fapohunda',
     signatory2Title = 'LOC Chairperson 2026',
     signature2Image,
     certificateType = 'Certificate of Participation',
@@ -419,18 +419,18 @@ export async function generateCertificatePdf(data: CertificateData): Promise<Uin
   };
 
   // Zone 2: Primary Signatory (centered at x = 308)
-  const actualSig1Name = (signatoryName || 'Ifeyinwa Anya').trim();
+  const actualSig1Name = (signatoryName || 'Ifeyinwa Anya, CIH').trim();
   await renderSignatory({
     centerX: 308,
     sigImage: signatureImage,
     defaultAssetFile: 'sig-president.png',
-    isDefaultName: actualSig1Name.toLowerCase() === 'ifeyinwa anya',
+    isDefaultName: actualSig1Name.toLowerCase().startsWith('ifeyinwa anya'),
     actualName: actualSig1Name,
     actualTitle: (signatoryTitle || 'President, AIHN').trim(),
   });
 
   // Zone 3: Secondary Signatory (centered at x = 515)
-  const actualSig2Name = (signatory2Name || 'Dr. Ayodeji-Fapohunda, N. Gloria').trim();
+  const actualSig2Name = (signatory2Name || 'Dr. Gloria Ayodeji-Fapohunda').trim();
   await renderSignatory({
     centerX: 515,
     sigImage: signature2Image,

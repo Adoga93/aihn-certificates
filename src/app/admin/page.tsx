@@ -51,14 +51,14 @@ export default function AdminSettings() {
     // PDC / Webinar Form State
     const [webinarName, setWebinarName] = useState("");
     const [webinarBanner, setWebinarBanner] = useState<string | null>(null);
-    const [name, setName] = useState("Ifeyinwa Anya");
+    const [name, setName] = useState("Ifeyinwa Anya, CIH");
     const [title, setTitle] = useState("President, AIHN");
     const [type, setType] = useState("Certificate of Participation");
     const [eventDescription, setEventDescription] = useState(DEFAULT_EVENT_DESCRIPTION);
     const [conferenceTheme, setConferenceTheme] = useState(DEFAULT_CONFERENCE_THEME);
     const [closingText, setClosingText] = useState(DEFAULT_CLOSING_TEXT);
     const [signature, setSignature] = useState<string | null>(null);
-    const [name2, setName2] = useState("Dr. Ayodeji-Fapohunda, N. Gloria");
+    const [name2, setName2] = useState("Dr. Gloria Ayodeji-Fapohunda");
     const [title2, setTitle2] = useState("LOC Chairperson 2026");
     const [signature2, setSignature2] = useState<string | null>(null);
     const [presentedBy, setPresentedBy] = useState("AIHN Education & Training Committee");
@@ -200,14 +200,14 @@ export default function AdminSettings() {
             .then(res => res.json())
             .then(data => {
                 if (data && !data.error) {
-                    setName(data.signatoryName || "Ifeyinwa Anya");
+                    setName(data.signatoryName || "Ifeyinwa Anya, CIH");
                     setTitle(data.signatoryTitle || "President, AIHN");
                     setType(data.certificateType || "Certificate of Participation");
                     setEventDescription(data.eventDescription || DEFAULT_EVENT_DESCRIPTION);
                     setConferenceTheme(data.conferenceTheme || DEFAULT_CONFERENCE_THEME);
                     setClosingText(data.closingText || DEFAULT_CLOSING_TEXT);
                     setSignature(data.signatureImage || null);
-                    setName2(data.signatory2Name || "Dr. Ayodeji-Fapohunda, N. Gloria");
+                    setName2(data.signatory2Name || "Dr. Gloria Ayodeji-Fapohunda");
                     setTitle2(data.signatory2Title || "LOC Chairperson 2026");
                     setSignature2(data.signature2Image || null);
                     setPresentedBy(data.presentedBy || "AIHN Education & Training Committee");
@@ -275,14 +275,14 @@ export default function AdminSettings() {
         setEditingWebinarId(w.webinarId);
         setWebinarName(w.webinarName || "");
         setWebinarBanner(w.webinarBannerImage || null);
-        setName(w.signatoryName || "Ifeyinwa Anya");
+        setName(w.signatoryName || "Ifeyinwa Anya, CIH");
         setTitle(w.signatoryTitle || "President, AIHN");
         setType(w.certificateType || "Certificate of Participation");
         setEventDescription(w.eventDescription || DEFAULT_EVENT_DESCRIPTION);
         setConferenceTheme(w.conferenceTheme || DEFAULT_CONFERENCE_THEME);
         setClosingText(w.closingText || DEFAULT_CLOSING_TEXT);
         setSignature(w.signatureImage || null);
-        setName2(w.signatory2Name || "Dr. Ayodeji-Fapohunda, N. Gloria");
+        setName2(w.signatory2Name || "Dr. Gloria Ayodeji-Fapohunda");
         setTitle2(w.signatory2Title || "LOC Chairperson 2026");
         setSignature2(w.signature2Image || null);
         setPresentedBy(w.presentedBy || "AIHN Education & Training Committee");
@@ -602,7 +602,7 @@ export default function AdminSettings() {
                                         <option value="60 CPD minutes">60 CPD minutes</option>
                                         <option value="90 CPD minutes">90 CPD minutes</option>
                                         <option value="120 CPD minutes">120 CPD minutes</option>
-                                        <option value="180 CPD minutes">180 CPD minutes</option>
+                                        <option value="3 CPD hours">3 CPD hours</option>
                                         <option value="240 CPD minutes">240 CPD minutes</option>
                                     </select>
                                 </div>
@@ -656,7 +656,7 @@ export default function AdminSettings() {
                                         </div>
                                         <div className="space-y-2 md:col-span-2">
                                             <label className="text-sm font-semibold opacity-80">
-                                                Signature Image (Optional — built-in signature is used for &ldquo;Ifeyinwa Anya&rdquo; unless overridden)
+                                                Signature Image (Optional — built-in signature is used for &ldquo;Ifeyinwa Anya, CIH&rdquo; unless overridden)
                                             </label>
                                             <div className="border border-dashed border-gray-300 rounded-xl p-4 text-center cursor-pointer bg-white" onClick={() => fileInputRef.current?.click()}>
                                                 <input type="file" ref={fileInputRef} className="hidden" accept=".png,.jpg,.jpeg" onChange={(e) => handleFileUpload(e, 'sig1')} />
@@ -685,7 +685,7 @@ export default function AdminSettings() {
                                         </div>
                                         <div className="space-y-2 md:col-span-2">
                                             <label className="text-sm font-semibold opacity-80">
-                                                Signature Image (Optional — built-in signature is used for &ldquo;Dr. Ayodeji-Fapohunda, N. Gloria&rdquo; unless overridden)
+                                                Signature Image (Optional — built-in signature is used for &ldquo;Dr. Gloria Ayodeji-Fapohunda&rdquo; unless overridden)
                                             </label>
                                             <div className="border border-dashed border-gray-300 rounded-xl p-4 text-center cursor-pointer bg-white" onClick={() => fileInput2Ref.current?.click()}>
                                                 <input type="file" ref={fileInput2Ref} className="hidden" accept=".png,.jpg,.jpeg" onChange={(e) => handleFileUpload(e, 'sig2')} />

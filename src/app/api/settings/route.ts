@@ -16,9 +16,9 @@ export async function GET() {
     if (!settings) {
       settings = await prisma.signatorySettings.create({
         data: {
-          signatoryName: 'Ifeyinwa Anya',
+          signatoryName: 'Ifeyinwa Anya, CIH',
           signatoryTitle: 'President, AIHN',
-          signatory2Name: 'Dr. Ayodeji-Fapohunda, N. Gloria',
+          signatory2Name: 'Dr. Gloria Ayodeji-Fapohunda',
           signatory2Title: 'LOC Chairperson 2026',
           certificateType: 'Certificate of Participation',
           eventDescription: DEFAULT_EVENT_DESCRIPTION,
@@ -65,10 +65,10 @@ export async function PUT(request: Request) {
       },
       create: {
         id: 1,
-        signatoryName: body.signatoryName || 'Ifeyinwa Anya',
+        signatoryName: body.signatoryName || 'Ifeyinwa Anya, CIH',
         signatoryTitle: body.signatoryTitle || 'President, AIHN',
         signatureImage: body.signatureImage,
-        signatory2Name: body.signatory2Name || 'Dr. Ayodeji-Fapohunda, N. Gloria',
+        signatory2Name: body.signatory2Name || 'Dr. Gloria Ayodeji-Fapohunda',
         signatory2Title: body.signatory2Title || 'LOC Chairperson 2026',
         signature2Image: body.signature2Image,
         certificateType: body.certificateType || 'Certificate of Participation',

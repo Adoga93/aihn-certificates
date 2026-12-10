@@ -37,10 +37,10 @@ model AllowedEmail {
 
 model SignatorySettings {
   id               Int      @id @default(1)
-  signatoryName    String   @default("Ifeyinwa Anya")
+  signatoryName    String   @default("Ifeyinwa Anya, CIH")
   signatoryTitle   String   @default("President, AIHN")
   signatureImage   String?
-  signatory2Name   String   @default("Dr. Ayodeji-Fapohunda, N. Gloria")
+  signatory2Name   String   @default("Dr. Gloria Ayodeji-Fapohunda")
   signatory2Title  String   @default("LOC Chairperson 2026")
   signature2Image  String?
   certificateType  String   @default("Certificate of Participation")
@@ -68,10 +68,10 @@ model Webinar {
   presentedBy        String   @default("AIHN Education & Training Committee")
   facilitator        String   @default("")
   presentationDate   String   @default("2026-11-18")
-  signatoryName      String   @default("Ifeyinwa Anya")
+  signatoryName      String   @default("Ifeyinwa Anya, CIH")
   signatoryTitle     String   @default("President, AIHN")
   signatureImage     String?
-  signatory2Name     String   @default("Dr. Ayodeji-Fapohunda, N. Gloria")
+  signatory2Name     String   @default("Dr. Gloria Ayodeji-Fapohunda")
   signatory2Title    String   @default("LOC Chairperson 2026")
   signature2Image    String?
   contactHours       String   @default("60 CPD minutes")
